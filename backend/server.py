@@ -188,18 +188,22 @@ async def get_wishlist(session_id: str):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute('''
-        SELECT w.id, p.* FROM wishlist w
-        JOIN products p ON w.product_id = p.id
+        SELECT w.id as wishlist_id, w.product_id FROM wishlist w
         WHERE w.session_id = ?
     ''', (session_id,))
     
+    wishlist_items = cursor.fetchall()
     items = []
-    for row in cursor.fetchall():
-        item = {
-            'wishlist_id': row['id'],
-            'product': format_product(row)
-        }
-        items.append(item)
+    
+    for wishlist_row in wishlist_items:
+        cursor.execute('SELECT * FROM products WHERE id = ?', (wishlist_row['product_id'],))
+        product_row = cursor.fetchone()
+        if product_row:
+            item = {
+                'wishlist_id': wishlist_row['wishlist_id'],
+                'product': format_product(product_row)
+            }
+            items.append(item)
     
     conn.close()
     return items
