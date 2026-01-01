@@ -108,19 +108,23 @@ async def get_cart(session_id: str):
     conn = get_connection()
     cursor = conn.cursor()
     cursor.execute('''
-        SELECT c.id, c.quantity, p.* FROM cart c
-        JOIN products p ON c.product_id = p.id
+        SELECT c.id as cart_id, c.quantity, c.product_id FROM cart c
         WHERE c.session_id = ?
     ''', (session_id,))
     
+    cart_items = cursor.fetchall()
     items = []
-    for row in cursor.fetchall():
-        item = {
-            'cart_id': row['id'],
-            'quantity': row['quantity'],
-            'product': format_product(row)
-        }
-        items.append(item)
+    
+    for cart_row in cart_items:
+        cursor.execute('SELECT * FROM products WHERE id = ?', (cart_row['product_id'],))
+        product_row = cursor.fetchone()
+        if product_row:
+            item = {
+                'cart_id': cart_row['cart_id'],
+                'quantity': cart_row['quantity'],
+                'product': format_product(product_row)
+            }
+            items.append(item)
     
     conn.close()
     return items
