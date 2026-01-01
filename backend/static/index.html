@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>NexusStore - Premium Gaming Marketplace</title>
+    <title>نيكسس ستور - سوق الألعاب المتميز</title>
     <link rel="stylesheet" href="/static/css/styles.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 </head>
 <body>
     <!-- Header -->
@@ -22,12 +22,12 @@
                         <circle cx="16" cy="15" r="1"/>
                     </svg>
                 </div>
-                <span class="logo-text">NEXUS<span class="logo-accent">STORE</span></span>
+                <span class="logo-text">نيكسس<span class="logo-accent">ستور</span></span>
             </div>
             
             <nav class="nav-desktop">
-                <a href="#" onclick="navigate('home'); return false;">Home</a>
-                <a href="#" onclick="navigate('products'); return false;">Products</a>
+                <a href="#" onclick="navigate('home'); return false;">الرئيسية</a>
+                <a href="#" onclick="navigate('products'); return false;">المنتجات</a>
             </nav>
             
             <div class="search-bar">
@@ -35,17 +35,17 @@
                     <circle cx="11" cy="11" r="8"/>
                     <path d="m21 21-4.3-4.3"/>
                 </svg>
-                <input type="text" id="searchInput" placeholder="Search products..." onkeyup="handleSearch(event)">
+                <input type="text" id="searchInput" placeholder="ابحث عن المنتجات..." onkeyup="handleSearch(event)">
             </div>
             
             <div class="header-actions">
-                <button class="icon-btn" onclick="navigate('wishlist')" title="Wishlist">
+                <button class="icon-btn" onclick="navigate('wishlist')" title="قائمة الرغبات">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
                     </svg>
                     <span class="badge" id="wishlistBadge">0</span>
                 </button>
-                <button class="icon-btn" onclick="navigate('cart')" title="Cart">
+                <button class="icon-btn" onclick="navigate('cart')" title="سلة التسوق">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="8" cy="21" r="1"/>
                         <circle cx="19" cy="21" r="1"/>
@@ -53,7 +53,7 @@
                     </svg>
                     <span class="badge" id="cartBadge">0</span>
                 </button>
-                <button class="btn-primary" id="authBtn" onclick="openAuthModal()">Sign In</button>
+                <button class="btn-primary" id="authBtn" onclick="openAuthModal()">تسجيل الدخول</button>
                 <button class="menu-toggle" onclick="toggleMobileMenu()">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="4" x2="20" y1="12" y2="12"/>
@@ -71,11 +71,11 @@
                     <circle cx="11" cy="11" r="8"/>
                     <path d="m21 21-4.3-4.3"/>
                 </svg>
-                <input type="text" id="mobileSearchInput" placeholder="Search products..." onkeyup="handleSearch(event)">
+                <input type="text" id="mobileSearchInput" placeholder="ابحث عن المنتجات..." onkeyup="handleSearch(event)">
             </div>
-            <a href="#" onclick="navigate('home'); closeMobileMenu(); return false;">Home</a>
-            <a href="#" onclick="navigate('products'); closeMobileMenu(); return false;">Products</a>
-            <button class="btn-primary mobile-auth-btn" onclick="openAuthModal(); closeMobileMenu();">Sign In</button>
+            <a href="#" onclick="navigate('home'); closeMobileMenu(); return false;">الرئيسية</a>
+            <a href="#" onclick="navigate('products'); closeMobileMenu(); return false;">المنتجات</a>
+            <button class="btn-primary mobile-auth-btn" onclick="openAuthModal(); closeMobileMenu();">تسجيل الدخول</button>
         </div>
     </header>
 
@@ -98,9 +98,9 @@
                                 <circle cx="16" cy="15" r="1"/>
                             </svg>
                         </div>
-                        <span class="logo-text">NEXUS<span class="logo-accent">STORE</span></span>
+                        <span class="logo-text">نيكسس<span class="logo-accent">ستور</span></span>
                     </div>
-                    <p class="footer-desc">Your premium destination for gaming accounts, digital products, and top-tier gaming peripherals.</p>
+                    <p class="footer-desc">وجهتك المتميزة لحسابات الألعاب والمنتجات الرقمية وأفضل ملحقات الألعاب.</p>
                     <div class="social-links">
                         <a href="#" class="social-link"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z"/></svg></a>
                         <a href="#" class="social-link"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" x2="17.51" y1="6.5" y2="6.5"/></svg></a>
@@ -110,39 +110,39 @@
                 </div>
                 
                 <div class="footer-links">
-                    <h4>Quick Links</h4>
-                    <a href="#">Gaming Accounts</a>
-                    <a href="#">Hardware</a>
-                    <a href="#">Peripherals</a>
-                    <a href="#">Subscriptions</a>
+                    <h4>روابط سريعة</h4>
+                    <a href="#">حسابات الألعاب</a>
+                    <a href="#">الأجهزة</a>
+                    <a href="#">الملحقات</a>
+                    <a href="#">الاشتراكات</a>
                 </div>
                 
                 <div class="footer-links">
-                    <h4>Support</h4>
-                    <a href="#">Help Center</a>
-                    <a href="#">Contact Us</a>
-                    <a href="#">Refund Policy</a>
-                    <a href="#">Terms of Service</a>
+                    <h4>الدعم</h4>
+                    <a href="#">مركز المساعدة</a>
+                    <a href="#">اتصل بنا</a>
+                    <a href="#">سياسة الاسترداد</a>
+                    <a href="#">شروط الخدمة</a>
                 </div>
                 
                 <div class="footer-newsletter">
-                    <h4>Newsletter</h4>
-                    <p>Subscribe to get special offers and updates.</p>
+                    <h4>النشرة الإخبارية</h4>
+                    <p>اشترك للحصول على العروض الخاصة والتحديثات.</p>
                     <div class="newsletter-form">
-                        <input type="email" placeholder="Enter your email">
+                        <input type="email" placeholder="أدخل بريدك الإلكتروني">
                         <button class="btn-icon">
                             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
                         </button>
                     </div>
                     <div class="contact-info">
                         <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg> support@nexusstore.com</span>
-                        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> +1 (555) 123-4567</span>
+                        <span><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg> +966 55 123 4567</span>
                     </div>
                 </div>
             </div>
             
             <div class="footer-bottom">
-                <p>2025 NexusStore. All rights reserved.</p>
+                <p>2025 نيكسس ستور. جميع الحقوق محفوظة.</p>
                 <div class="payment-icons">
                     <img src="https://img.icons8.com/color/48/visa.png" alt="Visa">
                     <img src="https://img.icons8.com/color/48/mastercard.png" alt="Mastercard">
@@ -172,38 +172,38 @@
                     </svg>
                 </div>
                 <div>
-                    <h2 id="authTitle">Welcome Back</h2>
-                    <p id="authSubtitle">Sign in to continue</p>
+                    <h2 id="authTitle">مرحباً بعودتك</h2>
+                    <p id="authSubtitle">سجل دخولك للمتابعة</p>
                 </div>
             </div>
             
             <div class="auth-tabs">
-                <button class="auth-tab active" id="loginTab" onclick="switchAuthTab('login')">Sign In</button>
-                <button class="auth-tab" id="registerTab" onclick="switchAuthTab('register')">Sign Up</button>
+                <button class="auth-tab active" id="loginTab" onclick="switchAuthTab('login')">تسجيل الدخول</button>
+                <button class="auth-tab" id="registerTab" onclick="switchAuthTab('register')">إنشاء حساب</button>
             </div>
             
             <form id="authForm" onsubmit="handleAuth(event)">
                 <div class="form-group" id="nameGroup" style="display: none;">
-                    <label for="authName">Full Name</label>
+                    <label for="authName">الاسم الكامل</label>
                     <div class="input-wrapper">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                        <input type="text" id="authName" placeholder="John Doe">
+                        <input type="text" id="authName" placeholder="محمد أحمد">
                     </div>
                 </div>
                 
                 <div class="form-group">
-                    <label for="authEmail">Email Address</label>
+                    <label for="authEmail">البريد الإلكتروني</label>
                     <div class="input-wrapper">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
-                        <input type="email" id="authEmail" placeholder="you@example.com" required>
+                        <input type="email" id="authEmail" placeholder="example@email.com" required>
                     </div>
                 </div>
                 
                 <div class="form-group">
-                    <label for="authPassword">Password</label>
+                    <label for="authPassword">كلمة المرور</label>
                     <div class="input-wrapper">
                         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                        <input type="password" id="authPassword" placeholder="Enter your password" required>
+                        <input type="password" id="authPassword" placeholder="أدخل كلمة المرور" required>
                         <button type="button" class="toggle-password" onclick="togglePassword()">
                             <svg id="eyeIcon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
                         </button>
@@ -211,13 +211,13 @@
                 </div>
                 
                 <div class="forgot-password" id="forgotPassword">
-                    <a href="#">Forgot password?</a>
+                    <a href="#">نسيت كلمة المرور؟</a>
                 </div>
                 
-                <button type="submit" class="btn-primary btn-full" id="authSubmit">Sign In</button>
+                <button type="submit" class="btn-primary btn-full" id="authSubmit">تسجيل الدخول</button>
             </form>
             
-            <p class="modal-footer">By continuing, you agree to our Terms of Service and Privacy Policy.</p>
+            <p class="modal-footer">بالمتابعة، فإنك توافق على شروط الخدمة وسياسة الخصوصية.</p>
         </div>
     </div>
 
