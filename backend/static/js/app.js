@@ -1,12 +1,12 @@
-// NexusStore - Gaming E-commerce SPA
-// Pure JavaScript Application with SQLite Backend
+// NexusStore - متجر الألعاب الإلكتروني
+// تطبيق جافاسكريبت خالص مع قاعدة بيانات SQLite
 
 const API_URL = '/api';
 
-// State Management
+// إدارة الحالة
 const state = {
     products: [],
-    categories: ['All'],
+    categories: ['الكل'],
     cart: [],
     wishlist: [],
     user: null,
@@ -14,20 +14,100 @@ const state = {
     selectedProduct: null,
     viewHistory: ['home'],
     searchQuery: '',
-    selectedCategory: 'All',
+    selectedCategory: 'الكل',
     sortBy: 'default',
     sessionId: localStorage.getItem('nexus_session') || generateSessionId(),
     authMode: 'login'
 };
 
-// Initialize session
+// الترجمات
+const translations = {
+    categories: {
+        'All': 'الكل',
+        'Gaming Accounts': 'حسابات الألعاب',
+        'Hardware': 'الأجهزة',
+        'Peripherals': 'الملحقات',
+        'Subscriptions': 'الاشتراكات'
+    },
+    badges: {
+        'Best Seller': 'الأكثر مبيعاً',
+        'Hot': 'رائج',
+        'Popular': 'شائع',
+        'Premium': 'مميز',
+        'New': 'جديد',
+        'Deal': 'عرض',
+        'Value': 'قيمة'
+    },
+    ui: {
+        'Add': 'أضف',
+        'Added': 'تمت الإضافة',
+        'Add to Cart': 'أضف للسلة',
+        'Added to Cart': 'تمت الإضافة للسلة',
+        'reviews': 'تقييم',
+        'Back to Products': 'العودة للمنتجات',
+        'Back': 'رجوع',
+        'Quantity': 'الكمية',
+        'Key Features': 'المميزات الرئيسية',
+        'Secure Payment': 'دفع آمن',
+        'Instant Delivery': 'توصيل فوري',
+        '24/7 Support': 'دعم على مدار الساعة',
+        'Save': 'وفر',
+        'Shopping Cart': 'سلة التسوق',
+        'Clear Cart': 'إفراغ السلة',
+        'Your cart is empty': 'سلتك فارغة',
+        'Looks like you haven\'t added anything yet.': 'يبدو أنك لم تضف أي شيء بعد.',
+        'Browse Products': 'تصفح المنتجات',
+        'Order Summary': 'ملخص الطلب',
+        'Subtotal': 'المجموع الفرعي',
+        'Shipping': 'الشحن',
+        'Free': 'مجاني',
+        'Tax': 'الضريبة',
+        'Total': 'الإجمالي',
+        'Checkout': 'إتمام الشراء',
+        'Secure checkout powered by Stripe': 'دفع آمن بواسطة Stripe',
+        'My Wishlist': 'قائمة رغباتي',
+        'items': 'عناصر',
+        'Your wishlist is empty': 'قائمة رغباتك فارغة',
+        'Save items you love to your wishlist.': 'احفظ المنتجات التي تحبها في قائمة رغباتك.',
+        'Featured Products': 'المنتجات المميزة',
+        'Discover our curated selection of premium gaming products': 'اكتشف مجموعتنا المختارة من منتجات الألعاب المميزة',
+        'No products found': 'لا توجد منتجات',
+        'Try adjusting your search or filter criteria': 'جرب تعديل معايير البحث أو التصفية',
+        'Default': 'الافتراضي',
+        'Price: Low to High': 'السعر: من الأقل للأعلى',
+        'Price: High to Low': 'السعر: من الأعلى للأقل',
+        'Top Rated': 'الأعلى تقييماً',
+        'What Gamers Say': 'ماذا يقول اللاعبون',
+        'Join thousands of satisfied customers who trust us for their gaming needs': 'انضم لآلاف العملاء الراضين الذين يثقون بنا لاحتياجاتهم في الألعاب',
+        'Premium Gaming Marketplace': 'سوق الألعاب المتميز',
+        'Level Up Your': 'ارتقِ بـ',
+        'Gaming Experience': 'تجربتك في الألعاب',
+        'Discover premium gaming accounts, exclusive digital products, and top-tier peripherals. Your trusted destination for all things gaming.': 'اكتشف حسابات الألعاب المتميزة والمنتجات الرقمية الحصرية وأفضل الملحقات. وجهتك الموثوقة لكل ما يتعلق بالألعاب.',
+        'Learn More': 'اعرف المزيد',
+        'Secure Payments': 'دفع آمن',
+        'Instant Delivery': 'توصيل فوري',
+        'Premium Quality': 'جودة متميزة'
+    }
+};
+
+// ترجمة الفئات
+function translateCategory(category) {
+    return translations.categories[category] || category;
+}
+
+// ترجمة الشارات
+function translateBadge(badge) {
+    return translations.badges[badge] || badge;
+}
+
+// تهيئة الجلسة
 function generateSessionId() {
     const id = 'sess_' + Math.random().toString(36).substr(2, 9) + Date.now().toString(36);
     localStorage.setItem('nexus_session', id);
     return id;
 }
 
-// API Functions
+// دوال API
 async function fetchAPI(endpoint, options = {}) {
     try {
         const response = await fetch(`${API_URL}${endpoint}`, {
@@ -39,11 +119,11 @@ async function fetchAPI(endpoint, options = {}) {
         });
         if (!response.ok) {
             const error = await response.json();
-            throw new Error(error.detail || 'API Error');
+            throw new Error(error.detail || 'خطأ في API');
         }
         return await response.json();
     } catch (error) {
-        console.error('API Error:', error);
+        console.error('خطأ API:', error);
         throw error;
     }
 }
@@ -51,8 +131,17 @@ async function fetchAPI(endpoint, options = {}) {
 async function loadProducts() {
     try {
         const params = new URLSearchParams();
-        if (state.selectedCategory !== 'All') {
-            params.append('category', state.selectedCategory);
+        // تحويل الفئة العربية للإنجليزية للـ API
+        const categoryMap = {
+            'الكل': 'All',
+            'حسابات الألعاب': 'Gaming Accounts',
+            'الأجهزة': 'Hardware',
+            'الملحقات': 'Peripherals',
+            'الاشتراكات': 'Subscriptions'
+        };
+        const englishCategory = categoryMap[state.selectedCategory] || state.selectedCategory;
+        if (englishCategory !== 'All') {
+            params.append('category', englishCategory);
         }
         if (state.searchQuery) {
             params.append('search', state.searchQuery);
@@ -61,15 +150,17 @@ async function loadProducts() {
         state.products = await fetchAPI(url);
         sortProducts();
     } catch (error) {
-        console.error('Failed to load products:', error);
+        console.error('فشل تحميل المنتجات:', error);
     }
 }
 
 async function loadCategories() {
     try {
-        state.categories = await fetchAPI('/categories');
+        const categories = await fetchAPI('/categories');
+        // ترجمة الفئات للعربية
+        state.categories = categories.map(cat => translateCategory(cat));
     } catch (error) {
-        console.error('Failed to load categories:', error);
+        console.error('فشل تحميل الفئات:', error);
     }
 }
 
@@ -82,7 +173,7 @@ async function loadCart() {
         }));
         updateBadges();
     } catch (error) {
-        console.error('Failed to load cart:', error);
+        console.error('فشل تحميل السلة:', error);
     }
 }
 
@@ -92,7 +183,7 @@ async function loadWishlist() {
         state.wishlist = items.map(item => item.product);
         updateBadges();
     } catch (error) {
-        console.error('Failed to load wishlist:', error);
+        console.error('فشل تحميل قائمة الرغبات:', error);
     }
 }
 
@@ -107,7 +198,7 @@ async function addToCart(product) {
         updateBadges();
         renderCurrentView();
     } catch (error) {
-        console.error('Failed to add to cart:', error);
+        console.error('فشل الإضافة للسلة:', error);
     }
 }
 
@@ -125,7 +216,7 @@ async function updateCartQuantity(productId, quantity) {
         if (item) item.quantity = quantity;
         renderCurrentView();
     } catch (error) {
-        console.error('Failed to update cart:', error);
+        console.error('فشل تحديث السلة:', error);
     }
 }
 
@@ -138,7 +229,7 @@ async function removeFromCart(productId) {
         updateBadges();
         renderCurrentView();
     } catch (error) {
-        console.error('Failed to remove from cart:', error);
+        console.error('فشل الحذف من السلة:', error);
     }
 }
 
@@ -151,7 +242,7 @@ async function clearCart() {
         updateBadges();
         renderCurrentView();
     } catch (error) {
-        console.error('Failed to clear cart:', error);
+        console.error('فشل إفراغ السلة:', error);
     }
 }
 
@@ -169,7 +260,7 @@ async function addToWishlist(product) {
         updateBadges();
         renderCurrentView();
     } catch (error) {
-        console.error('Failed to add to wishlist:', error);
+        console.error('فشل الإضافة لقائمة الرغبات:', error);
     }
 }
 
@@ -182,11 +273,11 @@ async function removeFromWishlist(productId) {
         updateBadges();
         renderCurrentView();
     } catch (error) {
-        console.error('Failed to remove from wishlist:', error);
+        console.error('فشل الحذف من قائمة الرغبات:', error);
     }
 }
 
-// Helper Functions
+// دوال مساعدة
 function isInCart(productId) {
     return state.cart.some(item => item.id === productId);
 }
@@ -220,12 +311,12 @@ function updateAuthButton() {
         btn.textContent = state.user.name;
         btn.onclick = logout;
     } else {
-        btn.textContent = 'Sign In';
+        btn.textContent = 'تسجيل الدخول';
         btn.onclick = openAuthModal;
     }
 }
 
-// Navigation
+// التنقل
 function navigate(view, product = null) {
     if (product) state.selectedProduct = product;
     state.viewHistory.push(view);
@@ -242,7 +333,7 @@ function goBack() {
     }
 }
 
-// Mobile Menu
+// القائمة المتنقلة
 function toggleMobileMenu() {
     document.getElementById('mobileMenu').classList.toggle('active');
 }
@@ -251,7 +342,7 @@ function closeMobileMenu() {
     document.getElementById('mobileMenu').classList.remove('active');
 }
 
-// Search
+// البحث
 function handleSearch(event) {
     if (event.key === 'Enter' || event.type === 'change') {
         const input = event.target;
@@ -264,7 +355,7 @@ function handleSearch(event) {
     }
 }
 
-// Auth Modal
+// نافذة تسجيل الدخول
 function openAuthModal() {
     document.getElementById('authModal').classList.add('active');
     switchAuthTab('login');
@@ -290,17 +381,17 @@ function switchAuthTab(mode) {
         registerTab.classList.remove('active');
         nameGroup.style.display = 'none';
         forgotPassword.style.display = 'block';
-        authTitle.textContent = 'Welcome Back';
-        authSubtitle.textContent = 'Sign in to continue';
-        authSubmit.textContent = 'Sign In';
+        authTitle.textContent = 'مرحباً بعودتك';
+        authSubtitle.textContent = 'سجل دخولك للمتابعة';
+        authSubmit.textContent = 'تسجيل الدخول';
     } else {
         registerTab.classList.add('active');
         loginTab.classList.remove('active');
         nameGroup.style.display = 'block';
         forgotPassword.style.display = 'none';
-        authTitle.textContent = 'Create Account';
-        authSubtitle.textContent = 'Join the gaming community';
-        authSubmit.textContent = 'Create Account';
+        authTitle.textContent = 'إنشاء حساب';
+        authSubtitle.textContent = 'انضم لمجتمع الألعاب';
+        authSubmit.textContent = 'إنشاء حساب';
     }
 }
 
@@ -328,7 +419,7 @@ async function handleAuth(event) {
         closeAuthModal();
         updateAuthButton();
     } catch (error) {
-        alert(error.message || 'Authentication failed');
+        alert(error.message || 'فشل المصادقة');
     }
 }
 
@@ -350,7 +441,7 @@ function togglePassword() {
     }
 }
 
-// Render Functions
+// دوال العرض
 function renderCurrentView() {
     const main = document.getElementById('mainContent');
     switch (state.currentView) {
@@ -395,37 +486,37 @@ function renderHero() {
                     <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
                     </svg>
-                    <span>Premium Gaming Marketplace</span>
+                    <span>سوق الألعاب المتميز</span>
                 </div>
-                <h1>Level Up Your<span>Gaming Experience</span></h1>
-                <p>Discover premium gaming accounts, exclusive digital products, and top-tier peripherals. Your trusted destination for all things gaming.</p>
+                <h1>ارتقِ بـ<span>تجربتك في الألعاب</span></h1>
+                <p>اكتشف حسابات الألعاب المتميزة والمنتجات الرقمية الحصرية وأفضل الملحقات. وجهتك الموثوقة لكل ما يتعلق بالألعاب.</p>
                 <div class="hero-buttons">
                     <button class="btn-primary btn-large" onclick="navigate('products')">
-                        Browse Products
+                        تصفح المنتجات
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>
+                            <path d="M19 12H5"/><path d="m12 19-7-7 7-7"/>
                         </svg>
                     </button>
-                    <button class="btn-outline btn-large">Learn More</button>
+                    <button class="btn-outline btn-large">اعرف المزيد</button>
                 </div>
                 <div class="trust-badges">
                     <div class="trust-badge">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
                         </svg>
-                        <span>Secure Payments</span>
+                        <span>دفع آمن</span>
                     </div>
                     <div class="trust-badge">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>
                         </svg>
-                        <span>Instant Delivery</span>
+                        <span>توصيل فوري</span>
                     </div>
                     <div class="trust-badge">
                         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
                         </svg>
-                        <span>Premium Quality</span>
+                        <span>جودة متميزة</span>
                     </div>
                 </div>
             </div>
@@ -438,15 +529,15 @@ function renderProductsSection() {
         <section class="products-section">
             <div class="section-header">
                 <div>
-                    <h2>Featured Products</h2>
-                    <p>Discover our curated selection of premium gaming products</p>
+                    <h2>المنتجات المميزة</h2>
+                    <p>اكتشف مجموعتنا المختارة من منتجات الألعاب المميزة</p>
                 </div>
                 <div class="section-controls">
                     <select class="sort-select" onchange="handleSort(this.value)">
-                        <option value="default">Default</option>
-                        <option value="price-low" ${state.sortBy === 'price-low' ? 'selected' : ''}>Price: Low to High</option>
-                        <option value="price-high" ${state.sortBy === 'price-high' ? 'selected' : ''}>Price: High to Low</option>
-                        <option value="rating" ${state.sortBy === 'rating' ? 'selected' : ''}>Top Rated</option>
+                        <option value="default">الافتراضي</option>
+                        <option value="price-low" ${state.sortBy === 'price-low' ? 'selected' : ''}>السعر: من الأقل للأعلى</option>
+                        <option value="price-high" ${state.sortBy === 'price-high' ? 'selected' : ''}>السعر: من الأعلى للأقل</option>
+                        <option value="rating" ${state.sortBy === 'rating' ? 'selected' : ''}>الأعلى تقييماً</option>
                     </select>
                 </div>
             </div>
@@ -463,8 +554,8 @@ function renderProductsSection() {
                                 <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
                             </svg>
                         </div>
-                        <h3>No products found</h3>
-                        <p>Try adjusting your search or filter criteria</p>
+                        <h3>لا توجد منتجات</h3>
+                        <p>جرب تعديل معايير البحث أو التصفية</p>
                     </div>
                 `}
             </div>
@@ -481,13 +572,15 @@ function renderProductCard(product) {
     const inCart = isInCart(product.id);
     const inWishlist = isInWishlist(product.id);
     const badgeClass = product.badge ? `badge-${product.badge.toLowerCase().replace(' ', '')}` : '';
+    const translatedBadge = translateBadge(product.badge);
+    const translatedCategory = translateCategory(product.category);
 
     return `
         <div class="product-card" onclick="navigate('product', ${JSON.stringify(product).replace(/"/g, '&quot;')})">
             <div class="product-image">
                 <img src="${product.images[0]}" alt="${product.name}">
                 <div class="product-image-overlay"></div>
-                ${product.badge ? `<span class="product-badge ${badgeClass}">${product.badge}</span>` : ''}
+                ${product.badge ? `<span class="product-badge ${badgeClass}">${translatedBadge}</span>` : ''}
                 ${discount > 0 ? `<span class="discount-badge">-${discount}%</span>` : ''}
                 <button class="wishlist-btn ${inWishlist ? 'active' : ''}" onclick="event.stopPropagation(); addToWishlist(${JSON.stringify(product).replace(/"/g, '&quot;')})">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -496,14 +589,14 @@ function renderProductCard(product) {
                 </button>
             </div>
             <div class="product-info">
-                <p class="product-category">${product.category}</p>
+                <p class="product-category">${translatedCategory}</p>
                 <h3 class="product-name">${product.name}</h3>
                 <div class="product-rating">
                     <div class="rating-stars">
                         <svg viewBox="0 0 24 24"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                     </div>
                     <span class="rating-value">${product.rating}</span>
-                    <span class="rating-count">| ${product.reviews} reviews</span>
+                    <span class="rating-count">| ${product.reviews} تقييم</span>
                 </div>
                 <div class="product-footer">
                     <div class="product-price">
@@ -515,12 +608,12 @@ function renderProductCard(product) {
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <polyline points="20 6 9 17 4 12"/>
                             </svg>
-                            Added
+                            تمت
                         ` : `
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
                             </svg>
-                            Add
+                            أضف
                         `}
                     </button>
                 </div>
@@ -536,14 +629,16 @@ function renderProductDetail() {
     const discount = product.original_price ? Math.round(((product.original_price - product.price) / product.original_price) * 100) : 0;
     const inCart = isInCart(product.id);
     const inWishlist = isInWishlist(product.id);
+    const translatedCategory = translateCategory(product.category);
+    const translatedBadge = translateBadge(product.badge);
 
     return `
         <section class="product-detail">
             <button class="back-btn" onclick="goBack()">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+                    <path d="m12 19 7-7-7-7"/><path d="M5 12h14"/>
                 </svg>
-                Back to Products
+                العودة للمنتجات
             </button>
             
             <div class="product-detail-grid">
@@ -551,18 +646,18 @@ function renderProductDetail() {
                     <div class="main-image">
                         <img id="mainProductImage" src="${product.images[0]}" alt="${product.name}">
                         ${product.images.length > 1 ? `
-                            <button class="image-nav prev" onclick="changeImage(-1)">
-                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                                    <path d="m15 18-6-6 6-6"/>
-                                </svg>
-                            </button>
-                            <button class="image-nav next" onclick="changeImage(1)">
+                            <button class="image-nav prev" onclick="changeImage(1)">
                                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                     <path d="m9 18 6-6-6-6"/>
                                 </svg>
                             </button>
+                            <button class="image-nav next" onclick="changeImage(-1)">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="m15 18-6-6 6-6"/>
+                                </svg>
+                            </button>
                         ` : ''}
-                        ${product.badge ? `<span class="product-badge badge-${product.badge.toLowerCase().replace(' ', '')}">${product.badge}</span>` : ''}
+                        ${product.badge ? `<span class="product-badge badge-${product.badge.toLowerCase().replace(' ', '')}">${translatedBadge}</span>` : ''}
                     </div>
                     <div class="thumbnail-list">
                         ${product.images.map((img, idx) => `
@@ -574,7 +669,7 @@ function renderProductDetail() {
                 </div>
                 
                 <div class="product-detail-info">
-                    <p class="detail-category">${product.category}</p>
+                    <p class="detail-category">${translatedCategory}</p>
                     <h1 class="detail-title">${product.name}</h1>
                     
                     <div class="detail-rating">
@@ -586,21 +681,21 @@ function renderProductDetail() {
                             `).join('')}
                         </div>
                         <span class="rating-value">${product.rating}</span>
-                        <span class="rating-count">(${product.reviews} reviews)</span>
+                        <span class="rating-count">(${product.reviews} تقييم)</span>
                     </div>
                     
                     <div class="detail-price">
                         <span class="current-price">$${product.price.toFixed(2)}</span>
                         ${product.original_price > product.price ? `
                             <span class="original-price">$${product.original_price.toFixed(2)}</span>
-                            <span class="save-badge">Save ${discount}%</span>
+                            <span class="save-badge">وفر ${discount}%</span>
                         ` : ''}
                     </div>
                     
                     <p class="detail-description">${product.description}</p>
                     
                     <div class="detail-features">
-                        <h3>Key Features</h3>
+                        <h3>المميزات الرئيسية</h3>
                         <div class="features-grid">
                             ${product.features.map(feature => `
                                 <div class="feature-item">
@@ -615,7 +710,7 @@ function renderProductDetail() {
                     
                     <div class="detail-actions">
                         <div class="quantity-selector">
-                            <span>Quantity:</span>
+                            <span>الكمية:</span>
                             <div class="quantity-controls">
                                 <button class="qty-btn" onclick="updateDetailQty(-1)">-</button>
                                 <span class="qty-value" id="detailQty">1</span>
@@ -629,12 +724,12 @@ function renderProductDetail() {
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <polyline points="20 6 9 17 4 12"/>
                                     </svg>
-                                    Added to Cart
+                                    تمت الإضافة للسلة
                                 ` : `
                                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                         <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
                                     </svg>
-                                    Add to Cart
+                                    أضف للسلة
                                 `}
                             </button>
                             <button class="btn-outline ${inWishlist ? 'active' : ''}" onclick="addToWishlist(${JSON.stringify(product).replace(/"/g, '&quot;')})">
@@ -650,19 +745,19 @@ function renderProductDetail() {
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/>
                             </svg>
-                            <p>Secure Payment</p>
+                            <p>دفع آمن</p>
                         </div>
                         <div class="detail-trust-item">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>
                             </svg>
-                            <p>Instant Delivery</p>
+                            <p>توصيل فوري</p>
                         </div>
                         <div class="detail-trust-item">
                             <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                 <path d="M21 12a9 9 0 0 1-9 9m9-9a9 9 0 0 0-9-9m9 9H3m9 9a9 9 0 0 1-9-9m9 9c1.66 0 3-4.03 3-9s-1.34-9-3-9m0 18c-1.66 0-3-4.03-3-9s1.34-9 3-9m-9 9a9 9 0 0 1 9-9"/>
                             </svg>
-                            <p>24/7 Support</p>
+                            <p>دعم على مدار الساعة</p>
                         </div>
                     </div>
                 </div>
@@ -699,9 +794,9 @@ function renderCart() {
             <section class="page-section">
                 <button class="back-btn" onclick="goBack()">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+                        <path d="m12 19 7-7-7-7"/><path d="M5 12h14"/>
                     </svg>
-                    Back
+                    رجوع
                 </button>
                 <div class="empty-state">
                     <div class="empty-icon">
@@ -709,9 +804,9 @@ function renderCart() {
                             <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
                         </svg>
                     </div>
-                    <h3>Your cart is empty</h3>
-                    <p>Looks like you haven't added anything yet.</p>
-                    <button class="btn-primary btn-large" onclick="navigate('products')">Browse Products</button>
+                    <h3>سلتك فارغة</h3>
+                    <p>يبدو أنك لم تضف أي شيء بعد.</p>
+                    <button class="btn-primary btn-large" onclick="navigate('products')">تصفح المنتجات</button>
                 </div>
             </section>
         `;
@@ -726,14 +821,14 @@ function renderCart() {
         <section class="page-section">
             <button class="back-btn" onclick="goBack()">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+                    <path d="m12 19 7-7-7-7"/><path d="M5 12h14"/>
                 </svg>
-                Back
+                رجوع
             </button>
             
             <div class="page-header">
-                <h1>Shopping Cart</h1>
-                <button class="clear-btn" onclick="clearCart()">Clear Cart</button>
+                <h1>سلة التسوق</h1>
+                <button class="clear-btn" onclick="clearCart()">إفراغ السلة</button>
             </div>
             
             <div class="cart-layout">
@@ -744,7 +839,7 @@ function renderCart() {
                                 <img src="${item.images[0]}" alt="${item.name}">
                             </div>
                             <div class="cart-item-info">
-                                <p class="cart-item-category">${item.category}</p>
+                                <p class="cart-item-category">${translateCategory(item.category)}</p>
                                 <h3 class="cart-item-name" onclick="navigate('product', ${JSON.stringify(item).replace(/"/g, '&quot;')})">${item.name}</h3>
                                 <div class="cart-item-controls">
                                     <div class="quantity-controls">
@@ -765,32 +860,32 @@ function renderCart() {
                 </div>
                 
                 <div class="order-summary">
-                    <h2>Order Summary</h2>
+                    <h2>ملخص الطلب</h2>
                     <div class="summary-row">
-                        <span>Subtotal</span>
+                        <span>المجموع الفرعي</span>
                         <span>$${subtotal.toFixed(2)}</span>
                     </div>
                     <div class="summary-row">
-                        <span>Shipping</span>
-                        <span>${shipping === 0 ? 'Free' : '$' + shipping.toFixed(2)}</span>
+                        <span>الشحن</span>
+                        <span>${shipping === 0 ? 'مجاني' : '$' + shipping.toFixed(2)}</span>
                     </div>
                     <div class="summary-row">
-                        <span>Tax</span>
+                        <span>الضريبة</span>
                         <span>$${tax.toFixed(2)}</span>
                     </div>
                     <div class="summary-divider"></div>
                     <div class="summary-total">
-                        <span>Total</span>
+                        <span>الإجمالي</span>
                         <span>$${total.toFixed(2)}</span>
                     </div>
-                    ${shipping > 0 ? `<p class="free-shipping-note">Add $${(100 - subtotal).toFixed(2)} more for free shipping</p>` : ''}
+                    ${shipping > 0 ? `<p class="free-shipping-note">أضف $${(100 - subtotal).toFixed(2)} أخرى للحصول على شحن مجاني</p>` : ''}
                     <button class="btn-primary checkout-btn">
                         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                             <rect width="20" height="14" x="2" y="5" rx="2"/><line x1="2" x2="22" y1="10" y2="10"/>
                         </svg>
-                        Checkout
+                        إتمام الشراء
                     </button>
-                    <p class="secure-note">Secure checkout powered by Stripe</p>
+                    <p class="secure-note">دفع آمن بواسطة Stripe</p>
                 </div>
             </div>
         </section>
@@ -803,9 +898,9 @@ function renderWishlist() {
             <section class="page-section">
                 <button class="back-btn" onclick="goBack()">
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+                        <path d="m12 19 7-7-7-7"/><path d="M5 12h14"/>
                     </svg>
-                    Back
+                    رجوع
                 </button>
                 <div class="empty-state">
                     <div class="empty-icon">
@@ -813,9 +908,9 @@ function renderWishlist() {
                             <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
                         </svg>
                     </div>
-                    <h3>Your wishlist is empty</h3>
-                    <p>Save items you love to your wishlist.</p>
-                    <button class="btn-primary btn-large" onclick="navigate('products')">Browse Products</button>
+                    <h3>قائمة رغباتك فارغة</h3>
+                    <p>احفظ المنتجات التي تحبها في قائمة رغباتك.</p>
+                    <button class="btn-primary btn-large" onclick="navigate('products')">تصفح المنتجات</button>
                 </div>
             </section>
         `;
@@ -825,13 +920,13 @@ function renderWishlist() {
         <section class="page-section">
             <button class="back-btn" onclick="goBack()">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+                    <path d="m12 19 7-7-7-7"/><path d="M5 12h14"/>
                 </svg>
-                Back
+                رجوع
             </button>
             
             <div class="page-header">
-                <h1>My Wishlist (${state.wishlist.length} items)</h1>
+                <h1>قائمة رغباتي (${state.wishlist.length} عناصر)</h1>
             </div>
             
             <div class="wishlist-grid">
@@ -846,7 +941,7 @@ function renderWishlist() {
                             </button>
                         </div>
                         <div class="wishlist-card-info">
-                            <p class="wishlist-card-category">${item.category}</p>
+                            <p class="wishlist-card-category">${translateCategory(item.category)}</p>
                             <h3 class="wishlist-card-name" onclick="navigate('product', ${JSON.stringify(item).replace(/"/g, '&quot;')})">${item.name}</h3>
                             <div class="wishlist-card-footer">
                                 <span class="wishlist-card-price">$${item.price.toFixed(2)}</span>
@@ -855,12 +950,12 @@ function renderWishlist() {
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                             <polyline points="20 6 9 17 4 12"/>
                                         </svg>
-                                        Added
+                                        تمت
                                     ` : `
                                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                                             <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
                                         </svg>
-                                        Add
+                                        أضف
                                     `}
                                 </button>
                             </div>
@@ -875,24 +970,24 @@ function renderWishlist() {
 function renderTestimonials() {
     const testimonials = [
         {
-            name: "Alex Turner",
+            name: "أحمد محمد",
             avatar: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=100&q=80",
-            role: "Pro Gamer",
-            content: "Best place to get gaming accounts. Fast delivery and excellent support. Highly recommended!",
+            role: "لاعب محترف",
+            content: "أفضل مكان للحصول على حسابات الألعاب. توصيل سريع ودعم ممتاز. أنصح به بشدة!",
             rating: 5
         },
         {
-            name: "Sarah Chen",
+            name: "سارة أحمد",
             avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=100&q=80",
-            role: "Streamer",
-            content: "Amazing quality products and the customer service is top-notch. Will definitely buy again.",
+            role: "بثّاثة",
+            content: "جودة منتجات رائعة وخدمة عملاء ممتازة. سأشتري مجدداً بالتأكيد.",
             rating: 5
         },
         {
-            name: "Mike Johnson",
+            name: "خالد العلي",
             avatar: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&q=80",
-            role: "Esports Coach",
-            content: "Trusted source for all gaming needs. Secure transactions and instant delivery every time.",
+            role: "مدرب ألعاب إلكترونية",
+            content: "مصدر موثوق لجميع احتياجات الألعاب. معاملات آمنة وتوصيل فوري في كل مرة.",
             rating: 5
         }
     ];
@@ -900,8 +995,8 @@ function renderTestimonials() {
     return `
         <section class="testimonials-section">
             <div class="testimonials-header">
-                <h2>What Gamers Say</h2>
-                <p>Join thousands of satisfied customers who trust us for their gaming needs</p>
+                <h2>ماذا يقول اللاعبون</h2>
+                <p>انضم لآلاف العملاء الراضين الذين يثقون بنا لاحتياجاتهم في الألعاب</p>
             </div>
             <div class="testimonials-grid">
                 ${testimonials.map(t => `
@@ -933,7 +1028,7 @@ function renderTestimonials() {
     `;
 }
 
-// Event Handlers
+// معالجات الأحداث
 function handleCategory(category) {
     state.selectedCategory = category;
     loadProducts().then(renderCurrentView);
@@ -945,16 +1040,16 @@ function handleSort(sortBy) {
     renderCurrentView();
 }
 
-// Initialize App
+// تهيئة التطبيق
 async function init() {
-    // Load saved user
+    // تحميل المستخدم المحفوظ
     const savedUser = localStorage.getItem('nexus_user');
     if (savedUser) {
         state.user = JSON.parse(savedUser);
         updateAuthButton();
     }
 
-    // Load data
+    // تحميل البيانات
     await Promise.all([
         loadCategories(),
         loadProducts(),
@@ -962,9 +1057,9 @@ async function init() {
         loadWishlist()
     ]);
 
-    // Render
+    // العرض
     renderCurrentView();
 }
 
-// Start the app
+// بدء التطبيق
 init();
