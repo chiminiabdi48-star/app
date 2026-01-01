@@ -1,53 +1,66 @@
-import { useEffect } from "react";
-import "@/App.css";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import axios from "axios";
+import React, { useState } from 'react';
+import { StoreProvider, useStore } from './context/StoreContext';
+import Header from './components/Header';
+import HeroSection from './components/HeroSection';
+import ProductList from './components/ProductList';
+import ProductView from './components/ProductView';
+import Cart from './components/Cart';
+import Wishlist from './components/Wishlist';
+import AuthModal from './components/AuthModal';
+import Testimonials from './components/Testimonials';
+import Footer from './components/Footer';
+import './App.css';
 
-const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
-const API = `${BACKEND_URL}/api`;
+const AppContent = () => {
+  const { currentView } = useStore();
+  const [authModalOpen, setAuthModalOpen] = useState(false);
 
-const Home = () => {
-  const helloWorldApi = async () => {
-    try {
-      const response = await axios.get(`${API}/`);
-      console.log(response.data.message);
-    } catch (e) {
-      console.error(e, `errored out requesting / api`);
+  const renderView = () => {
+    switch (currentView) {
+      case 'home':
+        return (
+          <>
+            <HeroSection />
+            <ProductList />
+            <Testimonials />
+          </>
+        );
+      case 'products':
+        return <ProductList />;
+      case 'product':
+        return <ProductView />;
+      case 'cart':
+        return <Cart />;
+      case 'wishlist':
+        return <Wishlist />;
+      default:
+        return (
+          <>
+            <HeroSection />
+            <ProductList />
+            <Testimonials />
+          </>
+        );
     }
   };
 
-  useEffect(() => {
-    helloWorldApi();
-  }, []);
-
   return (
-    <div>
-      <header className="App-header">
-        <a
-          className="App-link"
-          href="https://emergent.sh"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <img src="https://avatars.githubusercontent.com/in/1201222?s=120&u=2686cf91179bbafbc7a71bfbc43004cf9ae1acea&v=4" />
-        </a>
-        <p className="mt-5">Building something incredible ~!</p>
-      </header>
+    <div className="min-h-screen bg-zinc-950 flex flex-col">
+      <Header onAuthClick={() => setAuthModalOpen(true)} />
+      <main className="flex-1 pt-16 lg:pt-20">
+        {renderView()}
+      </main>
+      <Footer />
+      <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
     </div>
   );
 };
 
 function App() {
   return (
-    <div className="App">
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Home />}>
-            <Route index element={<Home />} />
-          </Route>
-        </Routes>
-      </BrowserRouter>
-    </div>
+    <StoreProvider>
+      <AppContent />
+    </StoreProvider>
   );
 }
 
