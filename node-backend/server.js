@@ -27,12 +27,25 @@ const authRoutes = require('./routes/auth');
 const productRoutes = require('./routes/products');
 const cartRoutes = require('./routes/cart');
 const wishlistRoutes = require('./routes/wishlist');
+const orderRoutes = require('./routes/orders');
 
 // API Routes
 app.use('/api/auth', authRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/cart', cartRoutes);
 app.use('/api/wishlist', wishlistRoutes);
+app.use('/api/orders', orderRoutes);
+
+// Categories endpoint
+app.get('/api/categories', async (req, res) => {
+    try {
+        const Product = require('./models/Product');
+        const categories = await Product.distinct('category');
+        res.json(['All', ...categories]);
+    } catch (error) {
+        res.json(['All', 'Gaming Accounts', 'Hardware', 'Peripherals', 'Subscriptions']);
+    }
+});
 
 // API Root
 app.get('/api', (req, res) => {
